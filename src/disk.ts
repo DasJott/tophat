@@ -25,6 +25,12 @@ import {
   gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+  BoxOrientationSignal,
+  isBoxVertical,
+  newVerticalBox,
+  setBoxVertical,
+} from './compat.js';
 import { CapacityBar } from './capacity.js';
 import {
   bytesToHumanString,
@@ -91,9 +97,13 @@ export const DiskMonitor = GObject.registerClass(
       this.meter.setOrientation(Orientation.Vertical);
       this.add_child(this.meter);
 
-      const vbox = new St.BoxLayout({ vertical: true });
-      vbox.connect('notify::vertical', (obj) => {
-        obj.vertical = true;
+      const vbox = newVerticalBox();
+      vbox.connect(BoxOrientationSignal, (obj: St.BoxLayout) => {
+        // Keep this box vertical, even if another extension (e.g.
+        // dash-to-panel) tries to reorient the panel's children.
+        if (!isBoxVertical(obj)) {
+          setBoxVertical(obj, true);
+        }
       });
       this.add_child(vbox);
 

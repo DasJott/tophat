@@ -29,9 +29,13 @@ import {
   ExtensionMetadata,
   ngettext,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
-import * as Config from 'resource:///org/gnome/shell/misc/config.js';
-const GnomeMajorVer = parseInt(Config.PACKAGE_VERSION.split('.')[0]);
 
+import {
+  BoxOrientationSignal,
+  closeMenu,
+  GnomeMajorVer,
+  openMenu,
+} from './compat.js';
 import { MaxHistoryLen, Vitals } from './vitals.js';
 import { TopHatMeter } from './meter.js';
 import { HistoryChart } from './history.js';
@@ -81,10 +85,14 @@ export class TopProc {
           this.tooltipLabel.label.text &&
           this.tooltipLabel.label.text.length > 35
         ) {
-          this.tooltip?.open(true);
+          if (this.tooltip) {
+            openMenu(this.tooltip);
+          }
         }
       } else if (event.type() === Clutter.EventType.LEAVE) {
-        this.tooltip?.close(true);
+        if (this.tooltip) {
+          closeMenu(this.tooltip);
+        }
       }
     });
 
@@ -192,7 +200,7 @@ export const TopHatMonitor = GObject.registerClass(
         [this.color, this.useAccentColor] = this.updateColor();
       });
 
-      this.meter.connect('notify::vertical', () => {
+      this.meter.connect(BoxOrientationSignal, () => {
         this.meter.reorient();
       });
     }
@@ -244,7 +252,7 @@ export const TopHatMonitor = GObject.registerClass(
         });
 
         button.connect('clicked', () => {
-          this.menu.close(true);
+          closeMenu(this.menu);
           app.activate();
         });
         this.menuActionBox.add_child(button);
@@ -256,7 +264,7 @@ export const TopHatMonitor = GObject.registerClass(
         icon_name: 'preferences-system-symbolic',
       });
       button.connect('clicked', () => {
-        this.menu.close(true);
+        closeMenu(this.menu);
         try {
           const obj = Extension.lookupByUUID('tophat@fflewddur.github.io');
           obj?.openPreferences();

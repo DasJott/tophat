@@ -21,6 +21,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import { adjustAnimationTime } from 'resource:///org/gnome/shell/misc/animationUtils.js';
+import { isBoxVertical, setBoxVertical } from './compat.js';
 
 export const AnimationDuration = 250;
 export const AnimationEasing = Clutter.AnimationMode.LINEAR;
@@ -197,8 +198,8 @@ export const TopHatMeter = GObject.registerClass(
 
     public reorient() {
       // This is to play nice with the dash-to-panel extension
-      const wasVertical = this.vertical;
-      this.set_vertical(false);
+      const wasVertical = isBoxVertical(this);
+      setBoxVertical(this, false);
       this.set_x_expand(false);
       this.set_x_align(Clutter.ActorAlign.CENTER);
       this.set_y_align(Clutter.ActorAlign.CENTER);

@@ -26,6 +26,12 @@ import {
   gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+  BoxOrientationSignal,
+  isBoxVertical,
+  newVerticalBox,
+  setBoxVertical,
+} from './compat.js';
 import { Vitals } from './vitals.js';
 import { TopHatMonitor, MeterNoVal } from './monitor.js';
 import { bytesToHumanString, roundMax } from './helpers.js';
@@ -53,9 +59,13 @@ export const NetMonitor = GObject.registerClass(
       this.icon.set_gicon(gicon);
       this.icon.add_style_class_name('tophat-panel-icon-net');
 
-      const vbox = new St.BoxLayout({ vertical: true });
-      vbox.connect('notify::vertical', (obj) => {
-        obj.vertical = true;
+      const vbox = newVerticalBox();
+      vbox.connect(BoxOrientationSignal, (obj: St.BoxLayout) => {
+        // Keep this box vertical, even if another extension (e.g.
+        // dash-to-panel) tries to reorient the panel's children.
+        if (!isBoxVertical(obj)) {
+          setBoxVertical(obj, true);
+        }
       });
       this.add_child(vbox);
 
